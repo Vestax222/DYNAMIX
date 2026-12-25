@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "version": 1,
+      "items": [
+        "First beta: drum synth for the drum engine list, with drum kits, melodic kits and a kit editor."
+      ]
+    }
+  ]
+}
