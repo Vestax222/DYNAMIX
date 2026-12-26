@@ -4,7 +4,7 @@ A physical modeling drum synth for the OP-1 field, in the drum engine list.
 
 ![DYNAMIX](dynamix.png)
 
-Each sound is built from a tone, a noise and a click, with EQ, distortion and settings of its own on every key. It comes with drum kits, melodic kits and a kit editor. The different wave models make it very versatile.
+Each sound is built from a tone, a noise and a click, with EQ, distortion and settings of its own on every key. It comes with drum kits, melodic kits and a kit editor. The different wave models make it very versatile. It contains no samples.
 
 **Beta.** Please report what breaks under this repository's Issues.
 
@@ -12,24 +12,115 @@ Each sound is built from a tone, a noise and a click, with EQ, distortion and se
 
 You need an OP-1 field on OS 1.7.3 with [open-field](https://lap0573.github.io/open-field/). Add **dynamix** on the install page, then pick **dynamix** in the drum engine list.
 
-## Using it
+## Manual
 
-- The pages along the top: **TONE**, **BEND+NOISE**, **CLICK**, **MIX/EQ/DIST** and **KIT**.
-- The four knobs change the four settings shown; hold `shift` for the lower row.
-- **Kits:** press the yellow knob for the list. Yellow loads, blue cancels. Loading a new kit clears your edits.
-- **Your own kit:** choose **<EMPTY>**, then use the **KIT** page to pick sounds from other kits and put them on keys.
+### The basics
 
-## About the sound
+- Press a key to hear its sound. The pages show the settings of the last key you played.
+- **Turn a knob** to change the setting in its colour. Hold `shift` for the lower name of each pair.
+- **Click the red knob** for the next page, **click the grey knob** for the previous one.
+- **Click the blue knob** to reset the key to the kit's own settings (all keys when **EDIT ALL KEYS** is on).
+- **Switch kits:** click the yellow knob, turn to choose a kit, then click yellow again.
 
-DYNAMIX was modeled after the Nord Drum 3P, and its sounds start from that instrument's panel settings. It contains no samples.
+### Drum kits and melodic kits
+
+- **Drum kit:** every key has its own sound. A change goes to one key.
+- **Melodic kit:** every key has the same sound at a different pitch. It starts with **EDIT ALL KEYS** on, so a change goes to all keys. Turning **PITCH** moves the whole kit up or down.
+- Some melodic kits are monophonic and others polyphonic. The difference is **MONO GROUP**.
+
+### TONE
+
+<img src="images/tone.png" width="480" alt="TONE page">
+
+<img src="images/tone-shift.png" width="480" alt="TONE page with shift">
+
+| Knob | Setting | With `shift` |
+| --- | --- | --- |
+| Blue | **PITCH**: pitch of the tone | **PAN**: left or right |
+| Yellow | **WAVE**: type of tone | **SPECTRA**: character of the wave |
+| Grey | **FREQ**: tone filter | **DYN FILTER**: how hit strength changes it |
+| Red | **DECAY**: length of the tone | **MODE**: shape of the decay |
+
+### BEND+NOISE
+
+<img src="images/bendnoise.png" width="480" alt="BEND+NOISE page">
+
+<img src="images/bendnoise-shift.png" width="480" alt="BEND+NOISE page with shift">
+
+| Knob | Setting | With `shift` |
+| --- | --- | --- |
+| Blue | **TONE BEND**: pitch rise or fall | **TIME**: how long the bend takes |
+| Yellow | **NOISE DECAY**: length of the noise | **MODE**: shape of the decay |
+| Grey | **NOISE FREQ**: noise filter | **DYN FILTER**: how hit strength changes it |
+| Red | **NOISE RESO**: filter resonance | **FILT TYPE**: type of filter |
+
+### CLICK
+
+<img src="images/click.png" width="480" alt="CLICK page">
+
+<img src="images/click-shift.png" width="480" alt="CLICK page with shift">
+
+| Knob | Setting | With `shift` |
+| --- | --- | --- |
+| Blue | **CLICK LVL**: level of the click | **CLICK TYPE**: which click |
+| Yellow | **KEY LEVEL**: volume of this key | **MONO GROUP**: keys in one group cut each other off |
+| Grey | **KEY ATTACK**: how fast the sound starts | **KEY DECAY**: length of the whole sound |
+| Red | **RETRIG**: repeated hits | **RETRIG RATE**: speed of the repeats |
+
+### MIX/EQ/DIST
+
+<img src="images/mix.png" width="480" alt="MIX/EQ/DIST page">
+
+<img src="images/mix-shift.png" width="480" alt="MIX/EQ/DIST page with shift">
+
+| Knob | Setting | With `shift` |
+| --- | --- | --- |
+| Blue | **NOISE LVL**: level of the noise | **TONE LVL**: level of the tone |
+| Yellow | **EQ GAIN**: boost or cut | **EQ FREQ**: where the EQ works |
+| Grey | **DIST**: amount of distortion | **TYPE**: type of distortion |
+| Red | **KEY VEL LOCK**: one fixed hit strength for the key | **EDIT ALL KEYS**: turn right for on, left for off |
+
+With **EDIT ALL KEYS** on, a change goes to every key:
+
+<img src="images/edit-all.png" width="480" alt="EDIT ALL KEYS ON">
+
+### Kit list
+
+<img src="images/kitlist.png" width="480" alt="Kit list">
+
+Click the yellow knob, turn to choose a kit, then click yellow again.
+
+### KIT: make your own kit
+
+The KIT page works in the **&lt;EMPTY&gt;** kit only. In any other kit it shows:
+
+<img src="images/kit-factory.png" width="480" alt="KIT page in a factory kit">
+
+1. Choose **&lt;EMPTY&gt;** in the kit list and open the **KIT** page.
+2. **Blue** picks the kit to take a sound FROM. Press keys to hear its sounds.
+
+<img src="images/kit-from.png" width="480" alt="Picking a sound">
+
+3. **Turn red right** to grab the sound.
+4. Press the key where you want it.
+
+<img src="images/kit-holding.png" width="480" alt="Holding a sound">
+
+- **Turn red left** to let go.
+- **Turn grey** to switch between FROM (left) and TO (right).
+- **Turn yellow left** to empty the selected key, or with `shift` the whole kit.
+
+### SEQ. mark
+
+<img src="images/seq.png" width="480" alt="Green SEQ. in the lower right corner">
+
+While a sequence plays, the page stays on the last key you pressed. A green **SEQ.** means the sequencer is playing that key, so you can tweak it while it runs.
 
 ## Please note
 
 **Unofficial.** DYNAMIX is an independent project. Teenage Engineering did not make it and does not endorse or support it, and it has no affiliation with them. "OP-1 field" and "Teenage Engineering" are named only to say which hardware it runs on; the trademarks belong to their owners.
 
 **You use it at your own risk.** DYNAMIX needs open-field, which changes the OP-1 field's firmware. That can leave a unit unable to start, and it voids the warranty. Back up your sounds and keep a copy of your stock firmware.
-
-**Not a Clavia product.** DYNAMIX is not made, approved or supported by Clavia DMI AB. Nord and Nord Drum are their trademarks.
 
 ## Building
 
