@@ -8,17 +8,6 @@ Each sound is built from a tone, a noise and a click, with EQ, distortion and se
 
 **Beta:** Please report any issues under this repository's Issues.
 
-## Made for DYNAMIX
-
-- Its own synthesis code, written for the OP-1 field
-- No samples: every sound is calculated as you play
-- 24 keys, each with its own settings
-- Drum kits and playable melodic kits
-- A kit editor to build your own kit
-- KEY VEL LOCK to fix a key's hit strength
-- A green SEQ. mark for tweaking while a sequence plays
-- Its own simple screen design
-
 ## Install
 
 You need an OP-1 field on OS 1.7.3 with [open-field](https://lap0573.github.io/open-field/). Add **dynamix** on the install page, then pick **dynamix** in the drum engine list.
