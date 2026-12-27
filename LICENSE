@@ -16,6 +16,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 This license covers this project's own work. It grants no rights in the trademarks, products or factory settings of others, including those of Clavia DMI AB.
 
+**Made for DYNAMIX**
+
+- Its own synthesis code, written for the OP-1 field
+- No samples: every sound is calculated as you play
+- 24 keys, each with its own settings
+- Drum kits and playable melodic kits
+- A kit editor to build your own kit
+- KEY VEL LOCK to fix a key's hit strength
+- A green SEQ. mark for tweaking while a sequence plays
+- Its own simple screen design
+
 ---
 
 The letters on the screen are drawn from the Quicksand font, which is under its own license:
