@@ -8,24 +8,15 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-**Unofficial.** DYNAMIX is an independent project. Teenage Engineering did not make it and does not endorse or support it, and it has no affiliation with them. "OP-1 field" and "Teenage Engineering" are named only to say which hardware it runs on; the trademarks belong to their owners.
+---
 
-**You use it at your own risk.** DYNAMIX needs open-field, which changes the OP-1 field's firmware. That can leave a unit unable to start, and it voids the warranty. Back up your sounds and keep a copy of your stock firmware.
+Notices
 
-**Not a Clavia product.** DYNAMIX is not made, approved or supported by Clavia DMI AB. Nord and Nord Drum are their trademarks.Dynamix is merely inspired by the unique sound of the nd3p which was the inspiration o this project.
+DYNAMIX is an independent, unofficial project. It is not affiliated with, endorsed or supported by Teenage Engineering or Clavia DMI AB. "Teenage Engineering", "OP-1 field", "Nord" and "Nord Drum" are trademarks of their respective owners.
 
-This license covers this project's own work. It grants no rights in the trademarks, products or factory settings of others, including those of Clavia DMI AB.
+This license covers this project's own work. It grants no rights in the trademarks, products or factory settings of others.
 
-**Made for DYNAMIX**
-
-- Its own synthesis code, written for the OP-1 field
-- No samples: every sound is calculated as you play
-- 24 keys, each with its own settings
-- Drum kits and playable melodic kits
-- A kit editor to build your own kit
-- KEY VEL LOCK to fix a key's hit strength
-- A green SEQ. mark for tweaking while a sequence plays
-- Its own simple screen design
+DYNAMIX requires open-field, which modifies the OP-1 field's firmware. This can leave a unit unable to start and voids the warranty. Use it at your own risk.
 
 ---
 

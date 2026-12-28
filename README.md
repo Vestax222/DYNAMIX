@@ -1,12 +1,14 @@
 # DYNAMIX
 
-A physical modeling drum synth for the OP-1 field, in the drum engine list.
+A physical modeling drum synth for the OP-1 field.
 
-![DYNAMIX](dynamix.png)
+![DYNAMIX](images/logo.png)
 
-Each sound is built from a tone, a noise and a click, with EQ, distortion and settings of its own on every key. It comes with drum kits, melodic kits and a kit editor. The different wave models make it very versatile. It contains no samples. DYNAMIX is great for making real sounding snares, hi-hats, kicks and toms, and is very capable of classic digital drum synthesis as well. DYNAMIX is best played with the OP-1 field's keybed velocity setting on 'soft' or 'hard'.
+Each sound is built from a tone, a noise and a click, with EQ, distortion and its own settings on every key. DYNAMIX includes drum kits, melodic kits and a kit editor.
 
-**Beta:** Please report any issues under this repository's Issues.
+Its wave models cover realistic snares, hi-hats, kicks and toms as well as classic digital drum synthesis. It contains no samples. For best results, set the OP-1 field's keybed velocity to **soft** or **hard**.
+
+**Beta:** please report problems under [Issues](https://github.com/Vestax222/DYNAMIX/issues).
 
 ## Install
 
@@ -20,7 +22,7 @@ You need an OP-1 field on OS 1.7.3 with [open-field](https://lap0573.github.io/o
 - **Turn a knob** to change the setting in the corresponding colour. Hold `shift` for the lower parameter of each pair.
 - **Click/press the red knob** for the next page, **click/press the grey knob** for the previous one.
 - **Click/press the blue knob** to reset the key to the kit's own settings (all keys when **EDIT ALL KEYS** is on).
-- **Switch kits:** click/press the yellow knob, turn to choose a kit, then click yellow again to take you to the DYNAMIX panel.
+- **Switch kits:** click/press the yellow knob, turn to choose a kit, then click yellow again to return to the DYNAMIX panel.
 
 ### Drum kits and melodic kits
 
