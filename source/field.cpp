@@ -2051,6 +2051,18 @@ static inline void eqRun(int*buf,const int*k,int&s1,int&s2){
  s1=eq;s2=eq2;
 #endif
 }
+// Soft knee of the final output (V2): up to -3 dBFS (23170) a sample passes unchanged; above it the size bends towards
+// full scale along R*e/(e+R), R = 9597, read from a table (step 1024). It never reaches 32767.
+static constexpr short kneeBend[34]={0,925,1688,2327,2871,3339,3746,4103,4420,4701,4954,5182,5389,5577,5749,5907,6052,6186,6311,6427,6535,6636,6730,6819,6902,6980,7054,7124,7190,7253,7313,7369,7423,7423};
+static inline void kneeBlock(int*buf,int trim){
+ for(int i=0;i<64;i++){
+  int y=(buf[i]*trim)>>10;
+  const int a=y<0?-y:y;
+  if(a>23170){int e=a-23170;if(e>32767)e=32767;const int n=e>>10;
+   const int m=23170+kneeBend[n]+(((kneeBend[n+1]-kneeBend[n])*(e&1023))>>10);y=y<0?-m:m;}
+  buf[i]=y;
+ }
+}
 // Largest size in the block: the peak compressor only has work when this passes 16384.
 static inline int blockPeak(const int*buf){
  int m=0;
@@ -3108,6 +3120,8 @@ int si2=0;while(si2<8&&S>=hbS[si2+1])++si2;
   buf[i]=buf[i]*attackGain>>15;attackGain=limit(attackGain+v.attackInc,0,32768);
  }
  // x1.575: the 1.125 trim of earlier builds times a 1.4 (+2.9 dB) global level raise requested by the owner
+ trim=(trim*1447)>>10; // V2: +3 dB (x1.413) requested by the owner
+ if(((blockPeak(buf)*trim)>>10)>23170){kneeBlock(buf,trim);trim=1024;}
   if(edge==shape)outStage<true>(buf,edge,block->out,trim,gl,gr,l,r,v.hist+((v.age>>6)&7)*64);
   else outStage<false>(buf,edge,block->out,trim,gl,gr,l,r,v.hist+((v.age>>6)&7)*64);
   v.gainL=gl;v.gainR=gr;
