@@ -1687,20 +1687,24 @@ struct B2 {
   if(wave>=10&&wave<=12)for(int k=0;k<6;k++)bph[k]=0; // FM2-4 start their pairs in phase
   if(wave==8||wave==33||wave==34){for(int k=0;k<7;k++)bph[k]=0;bph[7]=32767;bph[8]=bph[9]=0;} // T2, R1, R2; bph[7] is T2's second partial gain
   mph=0;phase=0;inc=(notePitchStep(limit(p[NotePitch]==ExplicitPitchZero?0:p[NotePitch],0,255))>>14)*2731;
+  static constexpr unsigned short semiUp[12]={32768,34716,36781,38968,41285,43740,46341,49097,52016,55109,58386,61858}; // Q15, 2^(k/12)
+  const int up=(oct+48)/12-4,rest=oct-up*12; // whole octaves and semitones 0..11
+  if(rest)inc=unsigned((static_cast<unsigned long long>(inc)*semiUp[rest])>>15);
    if(wave>=30&&wave<=32){
    int np=p[NotePitch]==ExplicitPitchZero?0:limit(p[NotePitch],0,255);
    int half=(np&127)*2+(np>=128?1:0);
    int r;
    if(wave<32){r=((half+72)*1024)/192;}
    else{const int e=half-120,q=e>>6,rr=e&63;r=cymPow[rr];if(q>0)r<<=q;else r>>=-q;}
-   if(oct>0){r<<=oct;}
-   if(oct<0){r>>=-oct;}
+   if(rest)r=int((static_cast<long long>(r)*semiUp[rest])>>15);
+   if(up>0){r<<=up;}
+   if(up<0){r>>=-up;}
    bankRatio=limit(r,1,60000);
    for(int k=0;k<24;k++)bph[k]=wave==32?0u:unsigned(k+1)*0x9E3779B9u;
    for(int k=0;k<8;k++)hp[0][k]=0;
   }
- if(oct>0)inc=limit(int(inc),0,0x3fffffff>>oct)<<oct;
-  if(oct<0)inc>>=-oct;
+ if(up>0)inc=limit(int(inc),0,0x3fffffff>>up)<<up;
+  if(up<0)inc>>=-up;
   memTone=clickSmooth=filtered=0;faintTone=faintNoise=0;secondWet=-1;for(int k=0;k<6;k++)nz[k]=0;
   const int bcap=limit(int(154200000u/((inc>>10)+1)),0,600000);
   bend=limit(divk<127>(depth*force),-1008,bcap);
@@ -2573,11 +2577,16 @@ static void runVoice(const Op1fDrumVoiceBlock* block) {
  canonical320(p);
  if(!br&&isCustom(groupNo[slot])&&srcG[slot][pad]==emptySrc){p[ToneLevel]=0;p[NoiseLevel]=0;p[Transient]=0;} // empty custom key stays silent
  v.oct=0;
- // Round stock playback ratio to the nearest octave, ignoring fine pitch.
+ // V3: the stock playback ratio (2^27 = as recorded) to the nearest semitone, ignoring fine pitch; v.oct counts semitones.
+ // A key struck as it is gives 0, the same sound as before; a transposed sequence moves the tone by its interval.
  unsigned ratio=block->step;
  if(ratio){
-  while(ratio>189812531u && v.oct<4){ratio>>=1;++v.oct;}
-  while(ratio<94906265u && v.oct>-4){ratio<<=1;--v.oct;}
+  static constexpr unsigned edge[13]={130396810u,138150608u,146365470u,155068814u,164289686u,174058859u,184408937u,195374463u,206992033u,219300420u,232340701u,246156398u,260793620u};
+  int octs=0,semi=0;
+  while(ratio>=edge[12] && octs<4){ratio>>=1;++octs;}
+  while(ratio<edge[0] && octs>-4){ratio<<=1;--octs;}
+  while(semi<11 && ratio>=edge[semi+1])++semi;
+  v.oct=limit(octs*12+semi,-48,48);
  }
  v.stamp=++monoStamp[slot][pad];
  p[Group]=limit(p[Group],0,4);v.group=++groups[slot][p[Group]];
