@@ -1,6 +1,12 @@
 {
   "changes": [
     {
+      "version": 6,
+      "items": [
+        "The page follows the last key you press, also on the sequencer screen, with the sequencer running or stopped."
+      ]
+    },
+    {
       "version": 3,
       "items": [
         "Follows pitch in semitones, so a sequencer can transpose it from the keys."

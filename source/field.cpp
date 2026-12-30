@@ -2462,11 +2462,17 @@ static __attribute__((noinline)) void m32Check(){
 // Working buffers of a voice block, off the stack (open-field: 1 KiB a render call). Renders never run two at once.
 struct VoiceScratch{PartialSum ps;int bankTmp[64],vTmp[64],noise[64],click[64],dI[16],mS[16],dA[16],dP[16];unsigned dR[16],mI[16];};
 static VoiceScratch scr;
-// The page stays on the last key pressed by hand. A press on the unit's keys reaches the pack before its note
-// sounds; a note with no press behind it is the sequencer's. Until a press has been seen, every note moves the page.
-static volatile unsigned handDue[slots],handAt[slots],handSeen[slots];
+// The page stays on the last key pressed by hand. The input function knows which drum key each press is (keyPad),
+// so a press picks the key itself; the note that follows it is matched
+// by that key, never by whichever sound comes first. Until a press has been seen, every note moves the page.
+static volatile unsigned pressAt[24],handSeen[slots];
 static volatile unsigned char seqHits[slots][24];
-static constexpr unsigned handWindow=20000000u; // 50 ms of the processor's clock
+static constexpr unsigned handWindow=60000000u; // 150 ms of the processor's clock
+static int keyPad(int raw){ // the drum key (0 leftmost to 23) of the unit's key number, -1 for every other button
+ static constexpr unsigned char num[24]={39,13,40,14,41,15,42,28,32,29,22,30,31,23,48,24,49,25,50,51,26,52,27,53};
+ for(int k=0;k<24;k++)if(num[k]==raw)return k;
+ return -1;
+}
 struct QBuf{int a[256],b[256],in[64];short ha[64],hb[64];unsigned short edge[64];};
 static QBuf qAudio;
 static constexpr int qCases=22;
@@ -2555,8 +2561,9 @@ static void runVoice(const Op1fDrumVoiceBlock* block) {
  {
  const bool br=browsing(slot); // KIT page, FROM keyboard: the key plays the FROM kit's own sound
  bool byHand=false;
- if(handDue[slot]){unsigned now;asm volatile("%0 = CYCLES;":"=d"(now));
-  if(now-handAt[slot]<handWindow){byHand=true;handDue[slot]=handDue[slot]-1;}else handDue[slot]=0;}
+ if(pad<24&&pressAt[pad]){unsigned now;asm volatile("%0 = CYCLES;":"=d"(now));
+  if((now|1u)-pressAt[pad]<handWindow){byHand=true;handSeen[slot]=1;}
+  pressAt[pad]=0;}
  if(!byHand&&pad<24)seqHits[slot][pad]=static_cast<unsigned char>(seqHits[slot][pad]+1);
  if(br)fromPad[slot]=pad;else if(byHand||!handSeen[slot])lastPad[slot]=pad;
  v.pad=pad;
@@ -3336,11 +3343,17 @@ static void load320(unsigned slot,int g){
 extern "C" int binghi_input(const Op1fInput*) OP1F_NAMED("binghi_input");
 extern "C" int binghi_input(const Op1fInput* input) {
     const unsigned slot = shownSlot;
-    if (!input->mine || input->mode != 1 || slot >= slots || !(shownFlags & OP1F_SHOWN_UP)) return 0;
-    if(input->what==OP1F_DOWN&&input->key>=13&&input->key<=53&&input->key!=36&&input->key!=37&&input->key!=38){ // a note key
-        unsigned now;asm volatile("%0 = CYCLES;":"=d"(now));
-        handAt[slot]=now;handDue[slot]=handDue[slot]<5?handDue[slot]+1:5;handSeen[slot]=1;
+    const bool own = input->mine && input->mode == 1 && slot < slots && (shownFlags & OP1F_SHOWN_UP);
+    // A drum key, on DYNAMIX's own screen or on the sequencer's (mode 7): noted, never taken here.
+    if((input->what==OP1F_DOWN||input->what==OP1F_DOWN_SHIFT)&&(own||input->mode==7)){
+        const int k=keyPad(input->key);
+        if(k>=0){
+            unsigned now;asm volatile("%0 = CYCLES;":"=d"(now));
+            pressAt[k]=now|1u;
+            if(slot<slots){handSeen[slot]=1;if(!browsing(slot))lastPad[slot]=k;} // at once, with or without a note
+        }
     }
+    if (!own) return 0;
     bool down=input->what==OP1F_DOWN||input->what==OP1F_DOWN_SHIFT;
     bool shifted=input->shift||input->what==OP1F_DOWN_SHIFT;
     int key=input->key;
