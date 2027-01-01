@@ -93,6 +93,11 @@ volatile unsigned shownSlot, shownFlags;
 volatile unsigned bank[slots];
 volatile bool editAll[slots];
 volatile unsigned char fixedVelocity[slots][KitSize];
+// Drum kits, PITCH with EDIT ALL: how far each pad has been turned past an end, so that turning back puts the
+// intervals back. pitchMark is the value that turn wrote; a pad that no longer holds it has been changed since.
+static short pitchOver[slots][KitSize];
+static unsigned short pitchMark[slots][KitSize];
+static inline void forgetPitchOver(unsigned slot){for(unsigned k=0;k<KitSize;k++)pitchOver[slot][k]=0;}
 constexpr unsigned pageCount = 5;
 constexpr unsigned srcPage = 4;
 static inline bool browsing(unsigned slot){return bank[slot]==srcPage&&isCustom(groupNo[slot])&&!focusTo[slot];}
@@ -365,6 +370,8 @@ void serviceStorage() {
     for (unsigned slot = 0; slot < slots; ++slot) {
         if (pendingLoad[slot]) {
             pendingLoad[slot] = false;
+            heldG[slot] = 255; focusTo[slot] = false; // nothing is held on the KIT page after a sound is loaded
+            forgetPitchOver(slot);
             const int size = op1f_value_get(&op1f_card_dynamix, OP1F_KEEP_DRUM, slot, kitKey, kitText, sizeof(kitText));
             if (!decodeKit(slot, size)) {
                 const unsigned back = kitBank[slot] ^ 1u;
@@ -683,7 +690,7 @@ static __attribute__((noinline)) void fmOne_old(int*o,unsigned pm,unsigned pc,un
 #undef FM_STEP
 #undef FM_LOOP
 #else
-     for(int i=0;i<64;i++){const int m=sine[pm>>21];bankTmp[i]+=sine[(pc+(unsigned)m*idx)>>21];pc+=inc;pm+=incm;}
+     for(int i=0;i<64;i++){const int m=sine[pm>>21];o[i]+=sine[(pc+(unsigned)m*idx)>>21];pc+=inc;pm+=incm;}
 #endif
 }
 static __attribute__((noinline)) void fmOne_q(int*o,unsigned pm,unsigned pc,unsigned inc,unsigned incm,unsigned idx){
@@ -726,7 +733,7 @@ static __attribute__((noinline)) void fmOne_q(int*o,unsigned pm,unsigned pc,unsi
 #undef FM_STEP
 #undef FM_LOOP
 #else
-     for(int i=0;i<64;i++){const int m=sine[pm>>21];bankTmp[i]+=sine[(pc+(unsigned)m*idx)>>21];pc+=inc;pm+=incm;}
+     for(int i=0;i<64;i++){const int m=sine[pm>>21];o[i]+=sine[(pc+(unsigned)m*idx)>>21];pc+=inc;pm+=incm;}
 #endif
 }
 static inline void fmOne(int*o,unsigned pm,unsigned pc,unsigned inc,unsigned incm,unsigned idx){
@@ -1449,7 +1456,7 @@ template<int TY> static __attribute__((noinline)) void nzRun_old(int*t,int*st,in
  }
 #else
  for(int j=0;j<64;j++){
-  const int x=t[j],v3=x-s2,v1=mq14(s1,a1)+mq14(v3,a2),v2=s2+mq14(s1,a2)+mq14(v3,a3);
+  const int x=t[j],v3=x-s2,v1=int(((long long)s1*a1+(long long)v3*a2)>>14),v2=s2+int(((long long)s1*a2+(long long)v3*a3)>>14);
   s1=2*v1-s1;s2=2*v2-s2;
   t[j]=TY==0?v2:TY==1?x-mq14(v1,k)-v2:mq14(v1,k);
  }
@@ -1567,7 +1574,7 @@ template<int TY> static void nzRun(int*t,int*st,int a1,int a2,int a3,int k){
  }
 #else
  for(int j=0;j<64;j++){
-  const int x=t[j],v3=x-s2,v1=mq14(s1,a1)+mq14(v3,a2),v2=s2+mq14(s1,a2)+mq14(v3,a3);
+  const int x=t[j],v3=x-s2,v1=int(((long long)s1*a1+(long long)v3*a2)>>14),v2=s2+int(((long long)s1*a2+(long long)v3*a3)>>14);
   s1=2*v1-s1;s2=2*v2-s2;
   t[j]=TY==0?v2:TY==1?x-mq14(v1,k)-v2:mq14(v1,k);
  }
@@ -2462,8 +2469,8 @@ static __attribute__((noinline)) void m32Check(){
 // Working buffers of a voice block, off the stack (open-field: 1 KiB a render call). Renders never run two at once.
 struct VoiceScratch{PartialSum ps;int bankTmp[64],vTmp[64],noise[64],click[64],dI[16],mS[16],dA[16],dP[16];unsigned dR[16],mI[16];};
 static VoiceScratch scr;
-// The page stays on the last key pressed by hand. The input function knows which drum key each press is (keyPad),
-// so a press picks the key itself; the note that follows it is matched
+// The page stays on the last key pressed by hand. The input function knows which drum key each press is (keyPad, read
+// from the unit's own keys with the V5 test pack), so a press picks the key itself; the note that follows it is matched
 // by that key, never by whichever sound comes first. Until a press has been seen, every note moves the page.
 static volatile unsigned pressAt[24],handSeen[slots];
 static volatile unsigned char seqHits[slots][24];
@@ -3321,6 +3328,7 @@ extern "C" void binghi_shown(unsigned slot, unsigned flags) {
 static void resetKey320(unsigned slot,unsigned key){
  fixedVelocity[slot][key]=0;
  for(auto& val:padEdits[slot][kitBank[slot]][key])val=0;
+ if(isMonoKit(groupNo[slot]))padEdits[slot][kitBank[slot]][key][Group]=2; // a mono kit's own setting is group 1
 }
 static void load320(unsigned slot,int g){
  if(g!=int(groupNo[slot])){
@@ -3331,7 +3339,7 @@ static void load320(unsigned slot,int g){
   }
   if(isCustom(g))for(unsigned key=0;key<24;key++){srcG[slot][key]=emptySrc;srcP[slot][key]=0;}
   heldG[slot]=255;focusTo[slot]=false;if(isCustom(g))defaultName(slot);
-  kitBank[slot]=back;groupNo[slot]=g;editAll[slot]=false;
+  kitBank[slot]=back;groupNo[slot]=g;editAll[slot]=false;forgetPitchOver(slot);
   if(isMelodicKit(g)){ // melodic kits: edit-all starts on; mono kits share one group (one note at a time)
    editAll[slot]=true;
    if(isMonoKit(g))for(unsigned key=0;key<24;key++)padEdits[slot][back][key][Group]=2; // stored = 1+position(1)
@@ -3432,7 +3440,24 @@ extern "C" int binghi_input(const Op1fInput* input) {
     const unsigned pad = lastPad[slot];
     const auto& control = encoderControl(bank[slot],input->key,input->shift != 0);
     if (!controlAvailable(slot,pad,control.id)) return 1;
-    const int steps = input->turn / 1024;
+    int steps = input->turn / 1024;
+    if (control.id == NotePitch && editAll[slot] && isMelodicKit(groupNo[slot])) { // the whole kit stops where its first key meets an end, so the intervals stay
+        int low = 255, high = 0;
+        for (unsigned k = 0; k < KitSize; ++k) { const int at = pitchPosition(slot,k); if (at < low) low = at; if (at > high) high = at; }
+        steps = limit(steps,-low,255 - high);
+    }
+    const bool spread = control.id == NotePitch && editAll[slot] && !isMelodicKit(groupNo[slot]);
+    if (spread) { // drum kits: a pad waits at the end while the others go on; the knob stops when the last pad is there
+        int low = 32767, high = -32768;
+        for (unsigned k = 0; k < KitSize; ++k) {
+            if (pitchMark[slot][k] != padEdits[slot][kitBank[slot]][k][NotePitch]) pitchOver[slot][k] = 0;
+            if (isCustom(groupNo[slot]) && srcG[slot][k] == emptySrc) continue;
+            const int at = pitchPosition(slot,k) + pitchOver[slot][k];
+            if (at < low) low = at;
+            if (at > high) high = at;
+        }
+        if (low <= high) steps = limit(steps, high > 0 ? -high : 0, low < 255 ? 255 - low : 0);
+    }
     if (!steps) return 1;
     const bool decayMode = control.id == ToneCurve || control.id == NoiseCurve;
     const bool tone = control.id == ToneCurve;
@@ -3455,6 +3480,14 @@ extern "C" int binghi_input(const Op1fInput* input) {
             continue;
         }
         if (control.id == NotePitch) {
+            if (spread) {
+                const int want = pitchPosition(slot,key) + pitchOver[slot][key] + steps, target = limit(want,0,255);
+                edits[NotePitch] = static_cast<unsigned short>(1 + storedFieldValue(control, target));
+                pitchOver[slot][key] = static_cast<short>(want - target);
+                pitchMark[slot][key] = edits[NotePitch];
+                continue;
+            }
+            pitchOver[slot][key] = 0;
             const int effective = melodic && editAll[slot] ? sharedPitch : pitchPosition(slot,key);
             const int offset = melodic && !editAll[slot] ? static_cast<int>(key) * 2 : 0;
             const int target = limit(effective + steps - offset,0,255);

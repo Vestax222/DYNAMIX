@@ -15,7 +15,7 @@ for item in module profiles linker build.json; do
 done
 ln -s "$sdk/open-xy/tooling" "$stage/open-xy/tooling"
 ln -s "$sdk/open-xy/local/toolchain" "$stage/open-xy/local/toolchain"
-cp "$destination"/{corr.inc,sineh.inc,dxfont.inc,dxfontL.inc,lvl.inc,shape.inc,transfer.inc,harmbank.inc,dbank.inc,resbank.inc,field.cpp,lvl.inc,dsp.hpp,nord-panel-bank.hpp,models.inc,adjust.inc,top.inc,click323.inc,cal.inc,env.inc,runtime.cpp,recipe.json,hwave.inc} "$stage/binghi/"
+cp "$destination"/{corr.inc,sineh.inc,dxfont.inc,dxfontL.inc,lvl.inc,shape.inc,transfer.inc,harmbank.inc,dbank.inc,resbank.inc,field.cpp,dsp.hpp,nord-panel-bank.hpp,models.inc,adjust.inc,top.inc,click323.inc,cal.inc,env.inc,runtime.cpp,recipe.json,hwave.inc} "$stage/binghi/"
 gzip -dc "$destination/b321.inc.gz" >"$stage/binghi/b321.inc"
 cd "$stage"
 python -I tools/pack_build.py card --recipe binghi/recipe.json --out binghi/card.s

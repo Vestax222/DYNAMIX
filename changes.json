@@ -1,6 +1,17 @@
 {
   "changes": [
     {
+      "version": 8,
+      "date": "2027-01-01",
+      "items": [
+        "Drum kits with EDIT ALL KEYS on: turn PITCH past the end and back, and every key returns to its place.",
+        "Melodic kits keep their intervals when PITCH reaches an end.",
+        "Resetting a key in a monophonic kit keeps it monophonic.",
+        "The KIT page no longer holds a sound you did not grab after a restart or loading a sound.",
+        "Much smaller download. The sound is unchanged."
+      ]
+    },
+    {
       "version": 6,
       "date": "2026-12-30",
       "items": [

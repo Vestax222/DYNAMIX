@@ -28,8 +28,8 @@ You need an OP-1 field on OS 1.7.3 with [open-field](https://lap0573.github.io/o
 
 ### Drum kits and melodic kits
 
-- **Drum kit:** every key has its own sound. A change goes to one key (unless **EDIT ALL KEYS** is on).
-- **Melodic kit:** every key has the same sound at a different pitch. It starts with **EDIT ALL KEYS** on, so a change goes to all keys. Turning **PITCH** moves the whole kit up or down.
+- **Drum kit:** every key has its own sound. A change goes to one key (unless **EDIT ALL KEYS** is on). With it on, **PITCH** turned past the end and back returns every key to its place, until you load another kit or sound, or switch off.
+- **Melodic kit:** every key has the same sound at a different pitch. It starts with **EDIT ALL KEYS** on, so a change goes to all keys. Turning **PITCH** moves the whole kit up or down. It stops when the first key reaches an end.
 - Some melodic kits are monophonic and others polyphonic. The difference is the **MONO GROUP** setting on the CLICK page.
 
 ### TONE

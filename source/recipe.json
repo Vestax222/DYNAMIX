@@ -1,7 +1,7 @@
 {
   "about": "DYNAMIX 24-key percussion synth",
   "name": "dynamix",
-  "version": 6,
+  "version": 8,
   "interface": 1,
   "build": "binghi",
   "sources": [
