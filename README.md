@@ -23,6 +23,8 @@ You need an OP-1 field on OS 1.7.3 with [open-field](https://lap0573.github.io/o
 - **Click/press the red knob** for the next page, **click/press the grey knob** for the previous one.
 - **Click/press the blue knob** to reset the key to the kit's own settings (all keys when **EDIT ALL KEYS** is on).
 - **Switch kits:** click/press the yellow knob, turn to choose a kit, then click yellow again to return to the DYNAMIX panel.
+- **Quick switch:** hold `shift` and click the blue knob for the previous kit, or the yellow knob for the next one.
+- **Loading another kit clears your edits**, including a kit you made in **&lt;EMPTY&gt;**.
 
 ### Drum kits and melodic kits
 
@@ -90,7 +92,7 @@ With **EDIT ALL KEYS** on, a change goes to every key:
 
 <img src="images/kitlist.png" width="480" alt="Kit list">
 
-Click the yellow knob, turn to choose a kit, then click yellow again to go to the DYNAMIX panel on that preset.
+Click the yellow knob, turn to choose a kit, then click yellow again to go to the DYNAMIX panel on that preset. Click the blue knob to cancel.
 
 ### KIT: make your own kit
 
