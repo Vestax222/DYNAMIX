@@ -2469,8 +2469,8 @@ static __attribute__((noinline)) void m32Check(){
 // Working buffers of a voice block, off the stack (open-field: 1 KiB a render call). Renders never run two at once.
 struct VoiceScratch{PartialSum ps;int bankTmp[64],vTmp[64],noise[64],click[64],dI[16],mS[16],dA[16],dP[16];unsigned dR[16],mI[16];};
 static VoiceScratch scr;
-// The page stays on the last key pressed by hand. The input function knows which drum key each press is (keyPad, read
-// from the unit's own keys with the V5 test pack), so a press picks the key itself; the note that follows it is matched
+// The page stays on the last key pressed by hand. The input function knows which drum key each press is (keyPad),
+// so a press picks the key itself; the note that follows it is matched
 // by that key, never by whichever sound comes first. Until a press has been seen, every note moves the page.
 static volatile unsigned pressAt[24],handSeen[slots];
 static volatile unsigned char seqHits[slots][24];
